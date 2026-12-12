@@ -38,6 +38,6 @@ public abstract class LibraryItem {
 
     @Override
     public String toString() {
-        return "[" + id + "] " + title + "(" + year + ")";
+        return "[" + id + "] " + title + " (" + year + ")";
     }
 }
