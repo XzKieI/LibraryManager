@@ -10,12 +10,18 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+
 
 public class MainFrame extends JFrame {
     private final Library library = new Library(); // Only copy of the data
 
     private final DefaultTableModel tableModel;
     private final JTable table;
+    private final JTextField titleField = new JTextField(12);
+    private final JTextField authorField = new JTextField(12);
+    private final JTextField genreField = new JTextField(10);
+    private final JTextField yearField = new JTextField(6);
 
     public MainFrame() {
         setTitle("Library Manager");
@@ -25,8 +31,15 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
 
         // FORM (NORTH) (placeholder for now)
-        JPanel formPanel = new JPanel();
-        formPanel.add(new JLabel("Form goes here"));
+        JPanel formPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        formPanel.add(new JLabel("Title:"));
+        formPanel.add(titleField);
+        formPanel.add(new JLabel("Author:"));
+        formPanel.add(authorField);
+        formPanel.add(new JLabel("Genre:"));
+        formPanel.add(genreField);
+        formPanel.add(new JLabel("Year:"));
+        formPanel.add(yearField);
         add(formPanel, BorderLayout.NORTH);
 
         // TABLE (CENTER)
@@ -44,16 +57,14 @@ public class MainFrame extends JFrame {
 
         // BUTTONS (SOUTH)
         JPanel buttonPanel = new JPanel();
-        buttonPanel.add(new JButton("Add"));
+        JButton addButton = new JButton("Add");
+        buttonPanel.add(addButton);
         buttonPanel.add(new JButton("Edit"));
         buttonPanel.add(new JButton("Delete"));
         buttonPanel.add(new JButton("Search"));
         buttonPanel.add(new JButton("Borrow/Return"));
         add(buttonPanel, BorderLayout.SOUTH);
-
-        // Temporary data for testing
-        library.add(new Book("Clean Code", "Robert Martin", "Programming", 2008));
-        library.add(new Magazine("Tech Monthly", 12, 2024));
+        addButton .addActionListener(this::onAdd);
 
         refreshTable();
     }
@@ -84,4 +95,46 @@ public class MainFrame extends JFrame {
         }
         return new Object[]{item.getId(), "Item", item.getTitle(), "", "", item.getYear(), ""};
     }
+
+    private void onAdd(ActionEvent e) {
+        try {
+            String title = titleField.getText();
+            String author = authorField.getText();
+            String genre = genreField.getText();
+            int year = Integer.parseInt(yearField.getText().trim());
+
+            Book book = new Book(title, author, genre, year);
+            library.add(book);
+            refreshTable();
+            clearForm();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Year must be a whole number.",
+                    "Invalid input", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Invalid input", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void clearForm() {
+        titleField.setText("");
+        authorField.setText("");
+        genreField.setText("");
+        yearField.setText("");
+        titleField.requestFocus();
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
