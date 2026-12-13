@@ -5,6 +5,7 @@ import com.library.model.Borrowable;
 import com.library.model.LibraryItem;
 import com.library.model.Magazine;
 import com.library.service.Library;
+
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 import javax.swing.*;
@@ -16,17 +17,8 @@ public class MainFrame extends JFrame {
 
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private final JTextField titleField = new JTextField(10);
-    private final JTextField authorField = new JTextField(10);
-    private final JTextField genreField = new JTextField(10);
-    private final JTextField yearField = new JTextField(6);
-
-    // Chooses what to add (book, magazine)
-    private final JComboBox<String> typeBox = new JComboBox<>(new String[]{"Book", "Magazine"});
-    private final JTextField issueField = new JTextField(4);
-    private final JLabel authorLabel = new JLabel("Author:");
-    private final JLabel genreLabel = new JLabel("Genre:");
-    private final JLabel issueLabel = new JLabel("Issue #:");
+    private final ItemFormPanel form = new ItemFormPanel();
+    private final JTextField searchField = new JTextField(15);
 
     public MainFrame() {
         setTitle("Library Manager");
@@ -36,20 +28,14 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
 
         // FORM (NORTH)
-        JPanel formPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        formPanel.add(new JLabel("Type:"));
-        formPanel.add(typeBox);
-        formPanel.add(new JLabel("Title:"));
-        formPanel.add(titleField);
-        formPanel.add(authorLabel);
-        formPanel.add(authorField);
-        formPanel.add(genreLabel);
-        formPanel.add(genreField);
-        formPanel.add(new JLabel("Year:"));
-        formPanel.add(yearField);
-        formPanel.add(issueLabel);
-        formPanel.add(issueField);
-        add(formPanel, BorderLayout.NORTH);
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchPanel.add(new JLabel("Search title:"));
+        searchPanel.add(searchField);
+
+        JPanel northPanel = new JPanel(new BorderLayout());
+        northPanel.add(form, BorderLayout.NORTH);
+        northPanel.add(searchPanel, BorderLayout.SOUTH);
+        add(northPanel, BorderLayout.NORTH);
 
         // TABLE (CENTER)
         String[] columns = {"ID", "Type", "Title", "Author / Issue", "Genre", "Year", "Status"};
@@ -67,41 +53,36 @@ public class MainFrame extends JFrame {
         // BUTTONS (SOUTH)
         JPanel buttonPanel = new JPanel();
         JButton addButton = new JButton("Add");
-        buttonPanel.add(addButton);
         JButton editButton = new JButton("Edit");
         JButton deleteButton = new JButton("Delete");
+        JButton searchButton = new JButton("Search");
+        JButton clearButton = new JButton("Clear");
+        JButton borrowButton = new JButton("Borrow/Return");
+
+        buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(deleteButton);
-        buttonPanel.add(new JButton("Search"));
-        buttonPanel.add(new JButton("Borrow/Return"));
+        buttonPanel.add(searchButton);
+        buttonPanel.add(clearButton);
+        buttonPanel.add(borrowButton);
         add(buttonPanel, BorderLayout.SOUTH);
 
         addButton.addActionListener(this::onAdd);
         editButton.addActionListener(this::onEdit);
         deleteButton.addActionListener(this::onDelete);
+        searchButton.addActionListener(this::onSearch);
+        clearButton.addActionListener(this::onClear);
+
+        // Clicking a row fill the form with it
         table.getSelectionModel().addListSelectionListener(ev -> {
-            if (!ev.getValueIsAdjusting()) fillFormFromSelection();
+            if (ev.getValueIsAdjusting()) return;
+            int row = table.getSelectedRow();
+            if (row < 0 || row >= tableModel.getRowCount()) return;
+            int id = (int) tableModel.getValueAt(row, 0);
+            LibraryItem item = library.findById(id);
+            if (item != null) form.fillFrom(item);
         });
-
-        typeBox.addActionListener(ev -> updateFormForType());
-        updateFormForType();
-
         refreshTable();
-    }
-
-    // Shows only Author/Genre for a Book and Issue # for a Magazine
-    private void updateFormForType() {
-        boolean isBook = typeBox.getSelectedItem().equals("Book");
-
-        // Book fields
-        authorLabel.setVisible(isBook);
-        authorField.setVisible(isBook);
-        genreLabel.setVisible(isBook);
-        genreField.setVisible(isBook);
-
-        // Magazine fields
-        issueLabel.setVisible(!isBook);
-        issueField.setVisible(!isBook);
     }
 
     // Clears the table and reloads it every row from Library
@@ -131,39 +112,6 @@ public class MainFrame extends JFrame {
         return new Object[]{item.getId(), "Item", item.getTitle(), "", "", item.getYear(), ""};
     }
 
-    private void onAdd(ActionEvent e) {
-        try {
-            String title = titleField.getText();
-            int year = Integer.parseInt(yearField.getText().trim());
-
-            if (typeBox.getSelectedItem().equals("Book")) {
-                String author = authorField.getText();
-                String genre = genreField.getText();
-                library.add(new Book(title, author, genre, year));
-            } else {
-                int issue = Integer.parseInt(issueField.getText().trim());
-                library.add(new Magazine(title, issue, year));
-            }
-            refreshTable();
-            clearForm();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Year and Issue must be whole numbers.",
-                    "Invalid input", JOptionPane.ERROR_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Invalid input", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void clearForm() {
-        titleField.setText("");
-        authorField.setText("");
-        genreField.setText("");
-        yearField.setText("");
-        issueField.setText("");
-        titleField.requestFocus();
-    }
-
     private LibraryItem getSelectedItem() {
         int row = table.getSelectedRow();
         if (row == -1) {
@@ -175,23 +123,35 @@ public class MainFrame extends JFrame {
         return library.findById(id);
     }
 
-    private void fillFormFromSelection() {
-        int row = table.getSelectedRow();
-        if (row == -1) return;
-        LibraryItem item = library.findById((int) tableModel.getValueAt(row, 0));
-        if (item instanceof Book) {
-            Book b = (Book) item;
-            typeBox.setSelectedItem("Book");
-            titleField.setText(b.getTitle());
-            authorField.setText(b.getAuthor());
-            genreField.setText(b.getGenre());
-            yearField.setText(String.valueOf(b.getYear()));
-        } else if (item instanceof Magazine) {
-            Magazine m = (Magazine) item;
-            typeBox.setSelectedItem("Magazine");
-            titleField.setText(m.getTitle());
-            yearField.setText(String.valueOf(m.getYear()));
-            issueField.setText(String.valueOf(m.getIssueNumber()));
+    private void onAdd(ActionEvent e) {
+        try {
+            String title = form.getTitleText();
+            int year;
+            try {
+                year = Integer.parseInt(form.getYearText().trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Year must be a whole number.",
+                        "Invalid input", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (form.isBookSelected()) {
+                library.add(new Book(title, form.getAuthorText(), form.getGenreText(), year));
+            } else {
+                int issue;
+                try {
+                    issue = Integer.parseInt(form.getIssueText().trim());
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "Issue number must be a whole number.",
+                            "Invalid input", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                library.add(new Magazine(title, issue, year));
+            }
+            refreshTable();
+            form.clear();
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Invalid input", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -205,7 +165,7 @@ public class MainFrame extends JFrame {
         if (choice == JOptionPane.YES_OPTION) {
             library.removeItem(item);
             refreshTable();
-            clearForm();
+            form.clear();
         }
     }
 
@@ -214,24 +174,23 @@ public class MainFrame extends JFrame {
         if (item == null) return;
 
         try {
-            int year = Integer.parseInt(yearField.getText().trim());
+            int year = Integer.parseInt(form.getYearText().trim());
 
             if (item instanceof Book) {
                 Book book = (Book) item;
-                book.setTitle(titleField.getText());
-                book.setAuthor(genreField.getText());
-                book.setGenre(genreField.getText());
+                book.setTitle(form.getTitleText());
+                book.setAuthor(form.getAuthorText());
+                book.setGenre(form.getGenreText());
                 book.setYear(year);
             } else if (item instanceof Magazine) {
                 Magazine mag = (Magazine) item;
-                int issue = Integer.parseInt(issueField.getText().trim());
-                mag.setTitle(titleField.getText());
+                int issue = Integer.parseInt(form.getIssueText().trim());
+                mag.setTitle(form.getTitleText());
                 mag.setIssueNumber(issue);
                 mag.setYear(year);
             }
             refreshTable();
-            clearForm();
-
+            form.clear();
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Year and issue number must be whole numbers.",
                     "Invalid input", JOptionPane.ERROR_MESSAGE);
@@ -240,5 +199,20 @@ public class MainFrame extends JFrame {
                     "Invalid input", JOptionPane.ERROR_MESSAGE);
         }
     }
-}
 
+    private void onSearch(ActionEvent e) {
+        String keyword = searchField.getText();
+        List<LibraryItem> results = library.search(keyword);
+        refreshTable(results);
+        if (results.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No items match \"" + keyword.trim() + "\".",
+                    "Search", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private void onClear(ActionEvent e) {
+        searchField.setText("");
+        refreshTable();
+        form.clear();
+    }
+}

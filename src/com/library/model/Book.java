@@ -1,6 +1,6 @@
 package com.library.model;
 
-public class Book extends LibraryItem implements Borrowable{
+public class Book extends LibraryItem implements Borrowable {
     private String author;
     private String genre;
     private boolean borrowed;
@@ -12,7 +12,10 @@ public class Book extends LibraryItem implements Borrowable{
         setGenre(genre);
     }
 
-    public String getAuthor() { return author; }
+    public String getAuthor() {
+        return author;
+    }
+
     public void setAuthor(String author) {
         if (author == null || author.trim().isEmpty()) {
             throw new IllegalArgumentException("Author cannot be empty");
@@ -20,7 +23,10 @@ public class Book extends LibraryItem implements Borrowable{
         this.author = author.trim();
     }
 
-    public String getGenre() { return genre; }
+    public String getGenre() {
+        return genre;
+    }
+
     public void setGenre(String genre) {
         if (genre == null || genre.trim().isEmpty()) {
             throw new IllegalArgumentException("Genre cannot be empty");
@@ -51,7 +57,9 @@ public class Book extends LibraryItem implements Borrowable{
         return borrowed;
     }
 
-    public String getBorrowedBy() { return borrowedBy; }
+    public String getBorrowedBy() {
+        return borrowedBy;
+    }
 
     @Override
     public String getDetails() {
