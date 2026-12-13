@@ -22,11 +22,11 @@ Library Manager is a desktop app that lets a user add, view, search, edit, borro
 3. Click the green `run arrow` next to `main`.
 ---
 ## Screenshot
-![Library Manager](docs/screenshot.png)
+![Library Manager](docs/screenshot.PNG)
 
 ---
 ## UML Class Diagram
-![UML](docs/uml.png)
+![UML](docs/uml.PNG)
 `coded in mermaid.live`
 ---
 ## Reflection
