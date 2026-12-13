@@ -27,7 +27,8 @@ Library Manager is a desktop app that lets a user add, view, search, edit, borro
 ---
 ## UML Class Diagram
 ![UML](docs/uml.PNG)
-`coded in mermaid.live`
+
+>coded in mermaid.live
 ---
 ## Reflection
 Based on my experiences and the topics that I've tackled through my OOP journey, the hardest thing that I'm still mastering or learning more is exception handling. I find it difficult sometimes to identify what kind of exception should be handled and what message should be displayed to the user. Although I understand the basic concepts of it, I still find myself struggling sometimes, and that is why for me it is the hardest lesson so far.
