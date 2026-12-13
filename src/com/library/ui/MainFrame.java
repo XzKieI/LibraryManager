@@ -31,7 +31,6 @@ public class MainFrame extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         searchPanel.add(new JLabel("Search title:"));
         searchPanel.add(searchField);
-
         JPanel northPanel = new JPanel(new BorderLayout());
         northPanel.add(form, BorderLayout.NORTH);
         northPanel.add(searchPanel, BorderLayout.SOUTH);
@@ -45,7 +44,6 @@ public class MainFrame extends JFrame {
                 return false; // User cannot type directly into the table
             }
         };
-
         table = new JTable(tableModel);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -72,6 +70,8 @@ public class MainFrame extends JFrame {
         deleteButton.addActionListener(this::onDelete);
         searchButton.addActionListener(this::onSearch);
         clearButton.addActionListener(this::onClear);
+        borrowButton.addActionListener(this::onBorrowReturn);
+
 
         // Clicking a row fill the form with it
         table.getSelectionModel().addListSelectionListener(ev -> {
@@ -214,5 +214,37 @@ public class MainFrame extends JFrame {
         searchField.setText("");
         refreshTable();
         form.clear();
+    }
+
+    private void onBorrowReturn(ActionEvent e) {
+        LibraryItem item = getSelectedItem();
+        if (item == null) return;
+
+        if (!(item instanceof Borrowable)) {
+            JOptionPane.showMessageDialog(this, "This item cannot be borrowed",
+                    "Not supported", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        Borrowable b = (Borrowable) item;
+
+        try {
+            if (b.isBorrowed()) {
+                int choice = JOptionPane.showConfirmDialog(this,
+                        "\"" + item.getTitle() + "\" is borrowed. Return it?",
+                        "Return item", JOptionPane.YES_NO_OPTION);
+                if (choice == JOptionPane.YES_OPTION) {
+                    b.returnItem();
+                }
+            } else {
+                String name = JOptionPane.showInputDialog(this,
+                        "Borrower's name:", "Borrow item", JOptionPane.QUESTION_MESSAGE);
+                if (name == null) return;
+                b.borrow(name);
+            }
+            refreshTable();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Invalid input", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }
