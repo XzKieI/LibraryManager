@@ -27,6 +27,21 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
+        //MENU BAR (SAVE, LOAD, EXIT)
+        JMenuBar menuBar = new JMenuBar();
+        JMenu fileMenu = new JMenu("File");
+        JMenuItem saveItem = new JMenuItem("Save");
+        JMenuItem loadItem = new JMenuItem("Load");
+        JMenuItem exitItem = new JMenuItem("Exit");
+        fileMenu.add(saveItem);
+        fileMenu.add(loadItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+        menuBar.add(fileMenu);
+        setJMenuBar(menuBar);
+
+        exitItem.addActionListener(e -> System.exit(0));
+
         // FORM (NORTH)
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         searchPanel.add(new JLabel("Search title:"));
@@ -45,6 +60,7 @@ public class MainFrame extends JFrame {
             }
         };
         table = new JTable(tableModel);
+        table.setAutoCreateRowSorter(true);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
@@ -73,10 +89,11 @@ public class MainFrame extends JFrame {
         borrowButton.addActionListener(this::onBorrowReturn);
 
 
-        // Clicking a row fill the form with it
+        // Clicking a row fills the form with it
         table.getSelectionModel().addListSelectionListener(ev -> {
             if (ev.getValueIsAdjusting()) return;
             int row = table.getSelectedRow();
+            if (row != -1) row = table.convertRowIndexToModel(row);
             if (row < 0 || row >= tableModel.getRowCount()) return;
             int id = (int) tableModel.getValueAt(row, 0);
             LibraryItem item = library.findById(id);
@@ -119,6 +136,7 @@ public class MainFrame extends JFrame {
                     "Nothing selected", JOptionPane.WARNING_MESSAGE);
             return null;
         }
+        row = table.convertRowIndexToModel(row);
         int id = (int) tableModel.getValueAt(row, 0);
         return library.findById(id);
     }
@@ -248,3 +266,4 @@ public class MainFrame extends JFrame {
         }
     }
 }
+
