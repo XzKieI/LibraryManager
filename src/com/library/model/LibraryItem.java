@@ -3,7 +3,7 @@ package com.library.model;
 import java.time.Year;
 
 public abstract class LibraryItem {
-    private static int nextId = 1; // this is a shared counter, it gives every book a unique id
+    private static int nextId = 1; // this is a counter
 
     private final int id;
     private String title;
